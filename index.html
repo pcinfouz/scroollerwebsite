@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="uz" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC MARKETING — GeForce RTX videokartalari</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --u:min(1vw,1.7778vh);            /* 16:9 o‘lchov birligi */
+    --zumrad:#5ff0c4;
+    --matn:#eef6f4;
+    --xira:#93a5a1;
+  }
+  html,body{background:#030606;overflow-x:hidden}
+  body{font-family:Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--matn);-webkit-font-smoothing:antialiased;user-select:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  button:focus-visible{outline:2px solid var(--zumrad);outline-offset:3px}
+  #scroll{height:520vh}
+  #sahna{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:pan-y}
+  #sahna.tortish{cursor:grabbing}
+  #fon{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 75%;display:block;will-change:transform}
+
+  /* ===== GPU rasmlari: qora fon screen rejimida yo‘qoladi ===== */
+  .gpu{
+    position:absolute;left:0;top:0;pointer-events:none;object-fit:contain;
+    mix-blend-mode:screen;visibility:hidden;will-change:transform,opacity;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+    mask-composite:intersect;
+  }
+
+  /* Karta ostidagi siluet: sahna chiziqlari korpus ichidan ko‘rinmaydi */
+  .gpu.siluet{mix-blend-mode:normal}
+  .gpu.aks{
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 58%,#000 90%,transparent 96%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 58%,#000 90%,transparent 96%);
+  }
+
+  /* ===== Tepa kapsula menyu ===== */
+  nav{
+    position:absolute;z-index:400;top:3.4vh;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;white-space:nowrap;
+    padding:calc(var(--u)*.35) calc(var(--u)*.6);border-radius:99px;
+    background:rgba(5,9,10,.55);border:1px solid rgba(255,255,255,.13);
+    box-shadow:0 10px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  nav button{padding:calc(var(--u)*.6) calc(var(--u)*1.35);font-size:max(12px,calc(var(--u)*.86));letter-spacing:.03em;color:var(--xira);border-radius:99px;transition:color .25s,background .25s,text-shadow .25s}
+  nav button:hover{color:#fff}
+  nav button.faol{color:#fff;background:rgba(95,240,196,.09);text-shadow:0 0 14px rgba(95,240,196,.75)}
+  nav .logo{color:#fff;font-weight:800;margin-right:calc(var(--u)*1.2)}
+  nav .ajr{width:1px;height:calc(var(--u)*1.1);background:rgba(255,255,255,.16)}
+
+  /* ===== Sarlavha ===== */
+  #sarlavha{position:absolute;z-index:320;top:12.6vh;left:0;right:0;text-align:center;pointer-events:none}
+  #ustki{font-size:calc(var(--u)*1.35);font-weight:700;letter-spacing:.06em}
+  h1{font-size:calc(var(--u)*2.55);font-weight:800;letter-spacing:.015em;margin:calc(var(--u)*.15) 0;text-shadow:0 0 22px rgba(95,240,196,.45),0 2px 14px rgba(0,0,0,.6)}
+  #tagline{font-size:calc(var(--u)*1.05);color:#b8c8c4}
+  .yangila{animation:paydo .55s cubic-bezier(.2,.7,.2,1)}
+  @keyframes paydo{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+  /* ===== Pastki boshqaruv ===== */
+  #boshqaruv{position:absolute;inset:0;z-index:320;pointer-events:none}
+  #boshqaruv button{pointer-events:auto}
+  #nomi{position:absolute;top:80.2vh;left:0;right:0;text-align:center;font-size:calc(var(--u)*1.05);font-weight:700;letter-spacing:.08em;text-shadow:0 2px 10px #000}
+  #nomi span{color:var(--zumrad);margin-left:.7em}
+  #qator{position:absolute;top:84.3vh;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*1.2)}
+  .oq{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);font-size:calc(var(--u)*1.9);line-height:1;color:#c4d4d0;transition:color .2s,transform .2s}
+  .oq:hover{color:var(--zumrad);transform:scale(1.18)}
+  #nuqtalar{display:flex;gap:calc(var(--u)*.5);align-items:center}
+  #nuqtalar button{width:calc(var(--u)*.55);height:calc(var(--u)*.55);border-radius:99px;background:rgba(255,255,255,.35);transition:width .35s,background .35s,box-shadow .35s}
+  #nuqtalar button.faol{width:calc(var(--u)*1.7);background:#fff;box-shadow:0 0 10px var(--zumrad)}
+  #chiziqlar{position:absolute;top:89.2vh;left:50%;transform:translateX(-50%);display:flex;gap:calc(var(--u)*.6)}
+  #chiziqlar button{width:calc(var(--u)*2.6);height:14px;position:relative}
+  #chiziqlar button::after{content:"";position:absolute;left:0;right:0;top:5px;height:3px;border-radius:3px;background:rgba(255,255,255,.2);transition:.3s}
+  #chiziqlar button.faol::after{background:#fff;box-shadow:0 0 10px var(--zumrad)}
+  #yorliq{position:absolute;bottom:2.2vh;left:0;right:0;margin:auto;width:max-content;text-align:center;font-size:max(11px,calc(var(--u)*.78));letter-spacing:.1em;color:#9db0ab}
+  #yorliq i{display:block;width:calc(var(--u)*.7);height:calc(var(--u)*.7);margin:2px auto 0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);animation:sakra 1.6s ease-in-out infinite}
+  @keyframes sakra{50%{translate:0 5px;opacity:.45}}
+
+  /* ===== Liquid Glass karta ===== */
+  #karta{
+    position:absolute;z-index:350;left:3.5vw;bottom:3.5vh;top:auto;width:calc(var(--u)*33);
+    padding:calc(var(--u)*2.3);border-radius:calc(var(--u)*1.3);
+    background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 45%,rgba(95,240,196,.055));
+    -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+    border:1px solid rgba(190,255,232,.24);
+    box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 34px rgba(95,240,196,.14),inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 26px rgba(95,240,196,.06);
+    visibility:hidden;opacity:0;cursor:default;
+  }
+  #karta::before{content:"";position:absolute;top:-1px;left:18%;right:18%;height:2px;background:linear-gradient(90deg,transparent,var(--zumrad),transparent);filter:drop-shadow(0 0 8px var(--zumrad))}
+  .karta-bosh{display:flex;justify-content:space-between;align-items:center}
+  #teg{font-size:max(11px,calc(var(--u)*.82));font-weight:700;letter-spacing:.04em;padding:.35em .8em;border-radius:6px;background:rgba(95,240,196,.14);border:1px solid rgba(95,240,196,.35)}
+  .karta-oq{display:flex;gap:calc(var(--u)*.5)}
+  .karta-oq button{width:calc(var(--u)*2.1);height:calc(var(--u)*2.1);border-radius:50%;border:1px solid rgba(255,255,255,.18);font-size:calc(var(--u)*1.3);line-height:1;transition:.2s}
+  .karta-oq button:hover{border-color:var(--zumrad);color:var(--zumrad)}
+  #model{font-size:calc(var(--u)*3);font-weight:800;margin:calc(var(--u)*.7) 0 calc(var(--u)*1.5);text-shadow:0 0 20px rgba(95,240,196,.5)}
+  dl{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.35) calc(var(--u)*1.2)}
+  dt{font-size:max(11px,calc(var(--u)*.78));letter-spacing:.06em;color:var(--xira);margin-bottom:.25em}
+  dd{font-size:calc(var(--u)*1.38);font-weight:700}
+  dd small{display:block;font-size:max(11px,calc(var(--u)*.82));font-weight:400;color:var(--xira);margin-top:.15em}
+  #narx{color:var(--zumrad);font-size:calc(var(--u)*1.7)}
+  .tugmalar{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.8);margin-top:calc(var(--u)*1.9)}
+  .tugma{padding:.85em 1.25em;border-radius:9px;font-size:max(12px,calc(var(--u)*.9));font-weight:700;letter-spacing:.03em;border:1px solid rgba(190,255,232,.28);transition:box-shadow .25s,background .25s,transform .25s}
+  .tugma:hover{transform:translateY(-2px);box-shadow:0 0 22px rgba(95,240,196,.35)}
+  .tugma.asosiy{background:linear-gradient(180deg,rgba(95,240,196,.28),rgba(95,240,196,.10))}
+  #xabar{position:absolute;z-index:450;left:50%;bottom:4vh;transform:translate(-50%,14px);padding:.75em 1.3em;border-radius:99px;background:rgba(5,12,11,.88);border:1px solid rgba(95,240,196,.4);font-size:max(12px,calc(var(--u)*.9));opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
+  #xabar.ochiq{opacity:1;transform:translate(-50%,0)}
+
+  /* ===== O‘ng tomonda skroll bilan tushadigan PC AI panel ===== */
+  #pc-ai{
+    position:absolute;z-index:380;right:2.2vw;bottom:2.2vh;top:auto;
+    width:min(320px,calc(var(--u)*23));max-height:36vh;
+    display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:15px;
+    background:linear-gradient(155deg,rgba(12,24,22,.88),rgba(4,10,9,.94));
+    -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+    border:1px solid rgba(95,240,196,.35);
+    box-shadow:0 24px 64px rgba(0,0,0,.62),0 0 28px rgba(95,240,196,.16);
+    visibility:hidden;opacity:0;pointer-events:none;cursor:default;
+    will-change:transform,opacity;
+  }
+  #pc-ai::before{content:"";position:absolute;top:-1px;left:16%;right:16%;height:2px;background:linear-gradient(90deg,transparent,var(--zumrad),transparent)}
+  .ai-bosh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .ai-bosh b{font-size:13px;letter-spacing:.06em;color:var(--zumrad)}
+  .ai-bosh small{display:block;font-size:11px;color:var(--xira)}
+  .ai-yop{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.18);font-size:13px;line-height:1}
+  .ai-yop:hover{border-color:var(--zumrad);color:var(--zumrad)}
+  #ai-log{
+    flex:1 1 auto;min-height:150px;max-height:38vh;overflow-y:auto;
+    display:flex;flex-direction:column;gap:8px;padding-right:2px;user-select:text;
+  }
+  .ai-msg{padding:9px 11px;border-radius:11px;font-size:12.5px;line-height:1.45;word-break:break-word}
+  .ai-msg.bot{background:rgba(95,240,196,.10);border:1px solid rgba(95,240,196,.24);color:#eef6f4}
+  .ai-msg.user{align-self:flex-end;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);color:#fff}
+  .ai-form{display:flex;gap:7px;align-items:center}
+  #ai-input{
+    flex:1;min-width:0;padding:9px 11px;border-radius:10px;
+    border:1px solid rgba(190,255,232,.26);background:rgba(2,8,7,.78);
+    color:#fff;font:inherit;font-size:12.5px;outline:none;user-select:text;
+  }
+  #ai-input:focus{border-color:var(--zumrad);box-shadow:0 0 12px rgba(95,240,196,.22)}
+  #ai-send{
+    padding:9px 13px;border-radius:10px;font-size:12px;font-weight:700;
+    background:linear-gradient(180deg,rgba(95,240,196,.32),rgba(95,240,196,.12));
+    border:1px solid rgba(95,240,196,.42);
+  }
+  #ai-send:disabled{opacity:.5;cursor:not-allowed}
+
+  /* ===== 2-bosqich: ichki tuzilish ===== */
+  #parda,#nur{position:absolute;inset:0;z-index:299;pointer-events:none;opacity:0}
+  #parda{background:#010303}
+  #nur{background:radial-gradient(42% 38% at var(--nx,50%) var(--ny,42%),rgba(95,240,196,.26),transparent 70%)}
+  .ajral,#nuqta{position:absolute;left:0;top:0;visibility:hidden}
+  .ajral{z-index:320;pointer-events:none;mix-blend-mode:screen;filter:contrast(1.14) brightness(.98);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 8%,#000 90%,transparent);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 8%,#000 90%,transparent);
+    mask-composite:intersect}
+  #nuqta{z-index:330;pointer-events:none}
+  #nuqta button{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;pointer-events:auto;border:1px solid rgba(95,240,196,.8);background:rgba(3,14,11,.55);font-size:13px;font-weight:800}
+  #nuqta button::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--zumrad);animation:puls 1.8s ease-out infinite}
+  #nuqta button.faol{background:var(--zumrad);color:#02110c;box-shadow:0 0 24px var(--zumrad)}
+  @keyframes puls{from{transform:scale(.75);opacity:1}to{transform:scale(1.5);opacity:0}}
+  #hud{position:absolute;z-index:350;left:2.2vw;right:auto;bottom:2.2vh;margin:0;width:min(940px,calc(100vw - 380px));padding:12px 16px;border-radius:16px;
+    background:linear-gradient(145deg,rgba(20,34,32,.82),rgba(5,14,12,.88));border:1px solid rgba(190,255,232,.24);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(95,240,196,.12);
+    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);visibility:hidden;opacity:0;cursor:default}
+  .hud-qator{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .hud-qator b{font-size:18px;margin:0 4px}
+  #hud .tugma{padding:.5em .9em;font-size:12px}
+  #hud .siqma{margin-left:auto}
+  #tablar{margin:10px 0}
+  #tablar button{flex:1 1 auto;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);font-size:13px;color:#b8c8c4}
+  #tablar button[aria-selected="true"]{color:#fff;border-color:var(--zumrad);background:rgba(95,240,196,.16)}
+  #qism{font-size:14px;line-height:1.5;min-height:6em;user-select:text}
+  #qism h3{font-size:16px;color:var(--zumrad);margin-bottom:2px}
+
+  @media (max-aspect-ratio:1/1){
+    :root{--u:2.6vw}
+    nav{max-width:98vw;padding:3px}
+    nav button{padding:7px 6px;font-size:10px}
+    nav .ajr{display:none}
+    nav .logo{margin-right:2px}
+    #karta{left:4vw;right:4vw;top:auto;bottom:1.5vh;width:auto;padding:16px}
+    #pc-ai{left:4vw;right:4vw;top:auto;bottom:1.5vh;width:auto;max-height:46vh}
+    dl{gap:8px 12px}
+    #yorliq{width:90vw;font-size:10px}
+    #hud{bottom:1vh;width:96vw;padding:10px}
+    #tablar button{font-size:11px;padding:7px 6px}
+    #qism{font-size:12.5px}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    #karta{padding:12px;left:3vw}
+    #pc-ai{right:1.5vw;width:36vw;max-height:76vh;padding:10px}
+    #model{margin:2px 0 6px}
+    dl{gap:4px 10px}
+    dd small{display:none}
+    .tugmalar{margin-top:8px}
+    #hud{left:auto;right:1vw;width:42vw;bottom:2vh;padding:8px}
+    #tablar{margin:6px 0;gap:4px}
+    #tablar button{font-size:10px;padding:5px}
+    #qism{font-size:11px;line-height:1.35}
+    #qism h3{font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="siluet-filtr" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <!-- yorug‘lik -> shaffoflik: sof qora joy shaffof, karta korpusi to‘liq yopiq qora -->
+    <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 14 14 0 -0.3"/>
+    <feMorphology operator="dilate" radius="12"/>
+    <feMorphology operator="erode" radius="13"/>
+    <feGaussianBlur stdDeviation="0.8"/>
+  </filter>
+</svg>
+
+<div id="sahna">
+  <canvas id="fon" width="1344" height="756" aria-hidden="true"></canvas>
+
+  <nav aria-label="Asosiy menyu">
+    <button class="logo" id="logo">PC MARKETING</button><span class="ajr"></span>
+    <button data-s="0">30-SERIYA</button><span class="ajr"></span>
+    <button data-s="1">40-SERIYA</button><span class="ajr"></span>
+    <button data-s="2">50-SERIYA</button><span class="ajr"></span>
+    <button data-s="3">WORKSTATION</button>
+  </nav>
+
+  <header id="sarlavha">
+    <div id="ustki"></div>
+    <h1 id="seriya"></h1>
+    <p id="tagline"></p>
+  </header>
+
+  <div id="boshqaruv">
+    <div id="nomi"></div>
+    <div id="qator">
+      <button class="oq" data-q="-1" aria-label="Oldingi model">&#8249;</button>
+      <div id="nuqtalar"></div>
+      <button class="oq" data-q="1" aria-label="Keyingi model">&#8250;</button>
+    </div>
+    <div id="chiziqlar"></div>
+    <button id="yorliq">MA’LUMOTLARNI KO‘RISH UCHUN PASTGA SKROLL QILING<i></i></button>
+  </div>
+
+  <article id="karta" aria-live="polite">
+    <div class="karta-bosh">
+      <span id="teg"></span>
+      <div class="karta-oq">
+        <button data-q="-1" aria-label="Oldingi model">&#8249;</button>
+        <button data-q="1" aria-label="Keyingi model">&#8250;</button>
+      </div>
+    </div>
+    <div id="ichki">
+      <h2 id="model"></h2>
+      <dl>
+        <div><dt>AVLOD</dt><dd><span id="avlod"></span><small id="arx"></small></dd></div>
+        <div><dt>VIDEOXOTIRA</dt><dd><span id="vram"></span><small id="shina"></small></dd></div>
+        <div><dt>CUDA YADROLARI</dt><dd><span id="cuda"></span><small>parallel hisoblash</small></dd></div>
+        <div><dt>TEZLATILGAN CHASTOTA</dt><dd><span id="takt"></span><small>rasmiy etalon</small></dd></div>
+        <div><dt>QUVVAT SARFI (TDP)</dt><dd><span id="tdp"></span><small id="pcie"></small></dd></div>
+        <div><dt>NARXI</dt><dd id="narx"></dd></div>
+      </dl>
+    </div>
+    <div class="tugmalar">
+      <button class="tugma asosiy" id="buyurtma">BUYURTMA BERISH</button>
+      <button class="tugma" id="ichini">ICHINI KO‘RISH</button>
+      <button class="tugma" id="qaytish">KARUSELGA QAYTISH</button>
+    </div>
+  </article>
+
+  <aside id="pc-ai" aria-label="PC AI maslahatchi">
+    <div class="ai-bosh">
+      <div>
+        <b>PC AI</b>
+        <small id="ai-gpu">RTX 5080 · FPS &amp; maslahat</small>
+      </div>
+      <button class="ai-yop" id="ai-yop" aria-label="PC AI panelini yopish">&#10005;</button>
+    </div>
+    <div id="ai-log" aria-live="polite">
+      <div class="ai-msg bot">Salom! Masalan: <b>"CS2 nechi FPS beradi taxmin?"</b> deb yozing.</div>
+    </div>
+    <form class="ai-form" id="ai-form">
+      <input id="ai-input" type="text" placeholder="CS2 nechi FPS beradi taxmin?" autocomplete="off">
+      <button id="ai-send" type="submit">So‘rash</button>
+    </form>
+  </aside>
+
+  <div id="parda"></div>
+  <div id="nur"></div>
+  <div id="nuqta"></div>
+  <section id="hud" aria-label="Ichki qismlar">
+    <div class="hud-qator">
+      <button class="tugma" data-q="-1" aria-label="Oldingi model">&#8249;</button><b id="hud-model"></b>
+      <button class="tugma" data-q="1" aria-label="Keyingi model">&#8250;</button>
+      <button class="tugma asosiy siqma" id="yopish">YOPISH</button>
+      <button class="tugma" id="qaytish2">KARUSELGA QAYTISH</button>
+    </div>
+    <div class="hud-qator" id="tablar" role="tablist"></div>
+    <div id="qism" role="tabpanel" aria-live="polite"></div>
+  </section>
+
+  <div id="xabar" role="status"></div>
+</div>
+<div id="scroll"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* =================== 1. MA’LUMOTLAR =================== */
+const BUYURTMA_HAVOLASI = "";
+const PC_AI_API_KEY = "AQ.Ab8RN6J3DIvJKS58InULLgRoSErz_B-Mf5G55eGKZu60db4nGw";
+
+const SERIYALAR = [
+  {nom:"GEFORCE RTX 30-SERIYA", ustki:"SINOVDAN O‘TGAN QUVVAT", tag:"Ishonchli unumdorlik. Qulay tanlov.", teg:"RTX 30-SERIYA", bosh:"3080"},
+  {nom:"GEFORCE RTX 40-SERIYA", ustki:"YUQORI SAMARADORLIK",   tag:"Kam quvvat. Katta tezlik.",          teg:"RTX 40-SERIYA", bosh:"4080"},
+  {nom:"GEFORCE RTX 50-SERIYA", ustki:"YANGI AVLOD",           tag:"Cheksiz quvvat. Tengsiz unumdorlik.", teg:"RTX 50-SERIYA", bosh:"5080"},
+  {nom:"RTX WORKSTATION",       ustki:"PROFESSIONALLAR UCHUN", tag:"3D, montaj va sun’iy intellekt uchun.", teg:"WORKSTATION", bosh:"6000"}
+];
+
+/* [fayl, seriya, nom, narx, arxitektura, vram, shina, cuda, chastota, tdp, pcie] */
+const MODELLAR = [
+  ["3060",0,"RTX 3060",650,  "Ampere","12 GB GDDR6", "192-bit","3,584", "1.78 GHz","170 W","PCIe 4.0"],
+  ["3070",0,"RTX 3070",950,  "Ampere","8 GB GDDR6",  "256-bit","5,888", "1.73 GHz","220 W","PCIe 4.0"],
+  ["3080",0,"RTX 3080",1350, "Ampere","10 GB GDDR6X","320-bit","8,704", "1.71 GHz","320 W","PCIe 4.0"],
+  ["3090",0,"RTX 3090",2800, "Ampere","24 GB GDDR6X","384-bit","10,496","1.70 GHz","350 W","PCIe 4.0"],
+  ["4060",1,"RTX 4060",580,  "Ada Lovelace","8 GB GDDR6",  "128-bit","3,072", "2.46 GHz","115 W","PCIe 4.0"],
+  ["4070",1,"RTX 4070",1150, "Ada Lovelace","12 GB GDDR6X","192-bit","5,888", "2.48 GHz","200 W","PCIe 4.0"],
+  ["4080",1,"RTX 4080",2400, "Ada Lovelace","16 GB GDDR6X","256-bit","9,728", "2.51 GHz","320 W","PCIe 4.0"],
+  ["4090",1,"RTX 4090",4200, "Ada Lovelace","24 GB GDDR6X","384-bit","16,384","2.52 GHz","450 W","PCIe 4.0"],
+  ["5060",2,"RTX 5060",600,  "Blackwell","8 GB GDDR7", "128-bit","3,840", "2.50 GHz","145 W","PCIe 5.0"],
+  ["5070",2,"RTX 5070",1400, "Blackwell","12 GB GDDR7","192-bit","6,144", "2.51 GHz","250 W","PCIe 5.0"],
+  ["5080",2,"RTX 5080",3200, "Blackwell","16 GB GDDR7","256-bit","10,752","2.62 GHz","360 W","PCIe 5.0"],
+  ["5090",2,"RTX 5090",15000,"Blackwell","32 GB GDDR7","512-bit","21,760","2.41 GHz","575 W","PCIe 5.0"],
+  ["6000",3,"RTX 6000 Ada",8500,"Ada Lovelace","48 GB GDDR6 ECC","384-bit","18,176","2.51 GHz","300 W","PCIe 4.0"]
+].map(([fayl,s,nom,narx,arx,vram,shina,cuda,takt,tdp,pcie]) => ({fayl,s,nom,narx,arx,vram,shina,cuda,takt,tdp,pcie}));
+
+const N = MODELLAR.length;
+const $ = id => document.getElementById(id);
+const sahna = $("sahna"), fon = $("fon"), karta = $("karta");
+const pul = n => "$" + n.toLocaleString("en-US");
+const cheg = (x,a=0,b=1) => Math.min(b,Math.max(a,x));
+const lerp = (a,b,t) => a + (b-a)*t;
+const silliq = t => t*t*t*(t*(t*6-15)+10);
+const mod = (n,m) => ((n%m)+m)%m;
+const aylana = d => mod(d + N/2, N) - N/2;
+
+function yukla(img, royxat, muvaffaqiyat, xato){
+  let i = 0;
+  img.onload = () => muvaffaqiyat && muvaffaqiyat(img);
+  img.onerror = () => { if(++i < royxat.length) img.src = royxat[i]; else xato && xato(img); };
+  img.src = royxat[0];
+}
+
+const PAPKALAR = ["https://tjcualtcfcbmaiusvnmz.supabase.co/storage/v1/object/public/frames/"];
+const manzillar = nomlar => PAPKALAR.flatMap(p => nomlar.map(n => p + n + ".jpeg"));
+
+/* =================== 2. FON =================== */
+const YAMOQ = [[388,16,958,72,14],[455,90,890,198,16],[308,218,494,622,16],[578,206,780,626,16],
+               [848,214,1046,622,16],[318,588,500,640,8],[548,618,800,664,9],[578,662,768,682,4],[596,694,750,748,10]];
+
+function fonniChiz(img){
+  const W = img.naturalWidth, H = img.naturalHeight, kx = W/1344, ky = H/756;
+  fon.width = W; fon.height = H;
+  const g = fon.getContext("2d");
+  g.drawImage(img,0,0);
+  const tuval = (w,h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+  const niqob = (ctx,w,h,x1,y1,stoplar) => {
+    const gr = ctx.createLinearGradient(0,0,x1,y1);
+    stoplar.forEach(([p,a]) => gr.addColorStop(p,`rgba(0,0,0,${a})`));
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.fillStyle = gr; ctx.fillRect(0,0,w,h);
+  };
+  for(const [a,b,c,d,yum] of YAMOQ){
+    const x = Math.round(a*kx), y = Math.round(b*ky), w = Math.round((c-a)*kx), h = Math.round((d-b)*ky);
+    const en = Math.round(10*kx), f = yum*kx;
+    const ustun = dan => { const k = tuval(1,h); k.getContext("2d").drawImage(fon,dan,y,en,h,0,0,1,h); return k; };
+    const chap = ustun(x-en), ong = ustun(x+w);
+    const p = tuval(w,h), q = p.getContext("2d");
+    q.drawImage(chap,0,0,w,h);
+    const t = tuval(w,h), u = t.getContext("2d");
+    u.drawImage(ong,0,0,w,h);
+    niqob(u,w,h,w,0,[[0,0],[1,1]]);
+    q.drawImage(t,0,0);
+    const fx = Math.min(.45,f/w), fy = Math.min(.45,f/h);
+    niqob(q,w,h,w,0,[[0,0],[fx,1],[1-fx,1],[1,0]]);
+    niqob(q,w,h,0,h,[[0,0],[fy,1],[1-fy,1],[1,0]]);
+    g.drawImage(p,x,y);
+  }
+}
+yukla(new Image(),
+  manzillar(["scrool%20qismi","scrool%20qismi_2","scrool%20qismi_3","scrool_qismi"]),
+  fonniChiz);
+
+/* =================== 3. ELEMENTLAR =================== */
+function siluetChiz(c, img){
+  c.width = img.naturalWidth >> 1; c.height = img.naturalHeight >> 1;
+  const x = c.getContext("2d");
+  if(!("filter" in x)) return;
+  x.filter = "url(#siluet-filtr)";
+  x.drawImage(img,0,0,c.width,c.height);
+}
+
+const gpular = MODELLAR.map((m,i) => {
+  const el = new Image();
+  el.className = "gpu"; el.alt = ""; el.draggable = false;
+  const soya = document.createElement("canvas");
+  soya.className = "gpu siluet"; soya.width = soya.height = 1;
+  soya.setAttribute("aria-hidden","true");
+  const g = {el, soya, tayyor:false, vazn:0, x:0, y:0, s:1, korinish:0};
+  const aks = new Image();
+  aks.className = "gpu aks"; aks.alt = ""; aks.draggable = false;
+  g.aks = aks;
+  yukla(el, manzillar([m.fayl, m.fayl+"_2", m.fayl+"_3"]),
+    () => { aks.src = el.src; siluetChiz(soya, el); g.tayyor = true; },
+    () => { g.tayyor = false; el.remove(); soya.remove(); aks.remove(); });
+  const nav = sahna.querySelector("nav");
+  sahna.insertBefore(aks, nav);
+  sahna.insertBefore(soya, nav);
+  sahna.insertBefore(el, nav);
+  return g;
+});
+
+const nuqtalar = MODELLAR.map((m,i) => {
+  const b = document.createElement("button");
+  b.setAttribute("aria-label", m.nom);
+  b.onclick = () => bor(i);
+  $("nuqtalar").appendChild(b);
+  return b;
+});
+
+const chiziqlar = SERIYALAR.map((s,i) => {
+  const b = document.createElement("button");
+  b.setAttribute("aria-label", s.teg);
+  b.onclick = () => borSeriya(i);
+  $("chiziqlar").appendChild(b);
+  return b;
+});
+
+/* ===== Ichki qismlar ma’lumoti ===== */
+const ICHKI = {
+ "3060":["GA106",12,112,28,"1×8-pin","Mis issiqlik quvurlari va aluminiy radiator","Ikki ventilyatorli ixcham korpus"],
+ "3070":["GA104",17.4,184,46,"12-pin","Issiqlik quvurlari va ikki bo‘limli radiator","Oqim o‘tuvchi (flow-through) dizayn"],
+ "3080":["GA102",28.3,272,68,"12-pin","Bug‘ kamerasi va issiqlik quvurlari","Biri tortuvchi, biri itaruvchi ventilyator"],
+ "3090":["GA102",28.3,328,82,"12-pin","Katta bug‘ kamerasi; 24 GB xotira issig‘ini ham oladi","Qalin 3-slotli korpus"],
+ "4060":["AD107",18.9,96,24,"1×8-pin","Kam quvvat uchun yetarli ixcham radiator","Ikki ventilyatorli kichik korpus"],
+ "4070":["AD104",35.8,184,46,"16-pin","Mis quvurlar va zich aluminiy qovurg‘alar","Ikki tomonlama havo oqimi"],
+ "4080":["AD103",45.9,304,76,"16-pin","Bug‘ kamerasi va katta radiator","Kattalashtirilgan ventilyatorlar"],
+ "4090":["AD102",76.3,512,128,"16-pin","Juda katta bug‘ kamerasi, 450 W uchun","3-slotli flagman korpus"],
+ "5060":["GB206",21.9,120,30,"1×8-pin","Issiqlik quvurlari va aluminiy radiator","Ikki ventilyatorli ixcham korpus"],
+ "5070":["GB205",31.1,192,48,"16-pin","Mis quvurlar va bo‘lingan radiator","Yupqa, ikki oqimli korpus"],
+ "5080":["GB203",45.6,336,84,"16-pin","Bug‘ kamerasi va issiqlik quvurlari","2-slotli, ikki oqimli korpus"],
+ "5090":["GB202",92.2,680,170,"16-pin (12V-2x6)","3D bug‘ kamerasi va suyuq metall, 575 W uchun","2-slotli, ikki oqimli korpus"],
+ "6000":["AD102",76.3,568,142,"16-pin","Bug‘ kamerasi va zich radiator","Bitta turbina (blower): issiq havoni korpusdan tashqariga haydaydi"]
+};
+const JOY = {
+ "3060":[664,506,584,476,759,446,664,322,564,157], "3070":[591,526,504,517,736,542,594,307,519,104],
+ "3080":[617,526,519,533,736,496,602,293,497,143], "3090":[612,521,519,533,744,488,579,278,504,143],
+ "4060":[661,502,612,482,819,479,669,315,561,168], "4070":[612,503,512,509,744,517,594,307,437,107],
+ "4080":[612,503,512,509,744,517,594,307,437,107], "4090":[612,530,519,526,729,481,632,309,497,151],
+ "5060":[654,517,612,478,804,472,654,316,561,165], "5070":[609,524,512,527,736,517,594,322,504,148],
+ "5080":[617,521,504,536,789,496,617,301,504,155], "5090":[651,508,542,518,819,496,594,286,504,143],
+ "6000":[625,520,575,487,800,490,600,285,845,100]
+};
+const QISMLAR = [
+ ["GPU Die",(m,d)=>[`${d[0]} — asosiy protsessor`,`Taxminan ${d[1]} milliard tranzistor, ${m.arx} arxitekturasi. Tranzistor — juda kichik elektron kalit; milliardlab kalit birga hisoblaydi. ${m.cuda} CUDA yadrosi grafika va parallel hisobni, ${d[2]} tensor yadrosi sun’iy intellekt (DLSS)ni, ${d[3]} RT yadrosi nur izini bajaradi.`]],
+ ["VRAM",(m)=>[`${m.vram}, ${m.shina} shina`,`Teksturalar, kadrlar va AI modellari shu chiplarda turadi. Shina qancha keng bo‘lsa, GPU bir vaqtda shuncha ko‘p ma’lumot oladi.${m.fayl==="6000"?" ECC xotiradagi xatolarni tuzatadi.":""}`]],
+ ["VRM va quvvat",(m,d)=>[`Quvvat fazalari, ${d[4]} ulagich`,`Blokdan kelgan 12 V kuchlanishni GPU va xotiraga kerakli, taxminan 1 V atrofidagi barqaror quvvatga aylantiradi. Fazalar yukni bo‘lib oladi. Umumiy sarf: ${m.tdp}.`]],
+ ["Sovutish",(m,d)=>[d[5],`Chip issig‘i mis asosga o‘tadi, quvurlar yoki bug‘ kamerasi uni qovurg‘alarga tarqatadi. Termopadlar xotira va VRM issig‘ini ham olib ketadi.`]],
+ ["Korpus va ventilyator",(m,d)=>[d[6],`Ventilyator radiator orqali havo haydaydi. Shroud havoni yo‘naltiradi, orqa plastina (backplate) platani egilish va zarbadan himoya qiladi.`]]
+];
+let qism = 0;
+const tablar = [], belgilar = [];
+QISMLAR.forEach(([nom],k) => {
+  const t = document.createElement("button");
+  t.textContent = `${k+1}. ${nom}`; t.setAttribute("role","tab");
+  const b = document.createElement("button");
+  b.textContent = k+1; b.setAttribute("aria-label",nom);
+  t.onclick = b.onclick = () => { qism = k; qismYoz(); };
+  $("tablar").appendChild(t); $("nuqta").appendChild(b);
+  tablar.push(t); belgilar.push(b);
+});
+function qismYoz(){
+  const m = MODELLAR[tanlangan], j = JOY[m.fayl];
+  const [sarl,matn] = QISMLAR[qism][1](m, ICHKI[m.fayl]);
+  $("hud-model").textContent = m.nom;
+  $("qism").innerHTML = `<h3>${sarl}</h3><p>${matn}</p>` + (gpular[tanlangan].xato ? `<p>${m.fayl}ajral.jpeg topilmadi.</p>` : "");
+  tablar.forEach((t,k) => t.setAttribute("aria-selected", k===qism));
+  belgilar.forEach((b,k) => { b.classList.toggle("faol",k===qism); b.style.left = j[k*2]/13.44+"%"; b.style.top = j[k*2+1]/7.56+"%"; });
+}
+function ajralYukla(i){
+  const g = gpular[i];
+  if(g.ajral) return;
+  const el = g.ajral = new Image();
+  el.className = "ajral"; el.alt = MODELLAR[i].nom + " ichki tuzilishi"; el.draggable = false;
+  sahna.insertBefore(el, $("parda"));
+  yukla(el, manzillar([MODELLAR[i].fayl+"ajral"]),
+    () => g.ajralTayyor = true,
+    () => { g.xato = true; el.remove(); if(i === tanlangan) qismYoz(); });
+}
+
+/* =================== 4. HOLAT VA BOSHQARUV =================== */
+let tpos = 10, pos = 10;
+let tanlangan = -1, oldingiSeriya = -1;
+let och = 0;
+const kam = matchMedia("(prefers-reduced-motion: reduce)");
+let dok = 0;
+let W = innerWidth, H = innerHeight;
+const sich = {x:.5, y:.5, px:W/2, py:H/2, sx:.5, sy:.5};
+const egish = {x:0, y:0};
+let tortish = null;
+let aiYopiq = false;
+
+function bor(i){ tpos = Math.round(tpos) + Math.round(aylana(i - mod(Math.round(tpos),N))); }
+function qadam(q){ tpos = Math.round(tpos) + q; }
+function borSeriya(s){ bor(MODELLAR.findIndex(m => m.fayl === SERIYALAR[s].bosh)); }
+const skroll = y => scrollTo({top:y, behavior:kam.matches ? "auto" : "smooth"});
+const bosqich = p => skroll((document.documentElement.scrollHeight - innerHeight) * p);
+
+function qaytaAnimatsiya(el){ el.classList.remove("yangila"); void el.offsetWidth; el.classList.add("yangila"); }
+
+function yangila(i){
+  tanlangan = i;
+  const m = MODELLAR[i], s = SERIYALAR[m.s];
+  if(m.s !== oldingiSeriya){
+    oldingiSeriya = m.s;
+    $("ustki").textContent = s.ustki;
+    $("seriya").textContent = s.nom;
+    $("tagline").textContent = s.tag;
+    qaytaAnimatsiya($("sarlavha"));
+    document.querySelectorAll("nav [data-s]").forEach(b => b.classList.toggle("faol", +b.dataset.s === m.s));
+    chiziqlar.forEach((b,k) => b.classList.toggle("faol", k === m.s));
+  }
+  nuqtalar.forEach((b,k) => b.classList.toggle("faol", k === i));
+  $("nomi").innerHTML = `${m.nom}<span>${pul(m.narx)}</span>`;
+  $("teg").textContent = s.teg;
+  $("model").textContent = m.nom;
+  $("avlod").textContent = s.teg === "WORKSTATION" ? "Professional" : s.teg;
+  $("arx").textContent = m.arx + " arxitekturasi";
+  $("vram").textContent = m.vram;
+  $("shina").textContent = m.shina + " xotira shinasi";
+  $("cuda").textContent = m.cuda + " ta";
+  $("takt").textContent = m.takt;
+  $("tdp").textContent = m.tdp;
+  $("pcie").textContent = m.pcie;
+  $("narx").innerHTML = `${pul(m.narx)} <small>mahalliy / maxsus bozor narxi</small>`;
+  $("ai-gpu").textContent = `${m.nom} · FPS & maslahat`;
+  qaytaAnimatsiya($("ichki"));
+  ajralYukla(i);
+  qismYoz();
+}
+
+document.querySelectorAll("nav [data-s]").forEach(b => b.onclick = () => borSeriya(+b.dataset.s));
+document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => qadam(+b.dataset.q));
+$("logo").onclick = () => skroll(0);
+$("qaytish").onclick = () => skroll(0);
+$("yorliq").onclick = () => bosqich(.47);
+$("ichini").onclick = () => bosqich(1);
+$("yopish").onclick = () => bosqich(.47);
+$("qaytish2").onclick = () => skroll(0);
+$("ai-yop").onclick = () => { aiYopiq = true; };
+
+let xabarVaqti;
+function xabar(matn){
+  const x = $("xabar");
+  x.textContent = matn; x.classList.add("ochiq");
+  clearTimeout(xabarVaqti);
+  xabarVaqti = setTimeout(() => x.classList.remove("ochiq"), 2600);
+}
+$("buyurtma").onclick = () => {
+  const m = MODELLAR[tanlangan];
+  if(BUYURTMA_HAVOLASI){ open(BUYURTMA_HAVOLASI,"_blank","noopener"); return; }
+  const matn = `PC MARKETING buyurtmasi: ${m.nom} — ${pul(m.narx)}`;
+  const zaxira = () => {
+    const t = document.createElement("textarea");
+    t.value = matn; document.body.appendChild(t); t.select();
+    const ok = document.execCommand("copy"); t.remove();
+    xabar(ok ? "Buyurtma matni nusxalandi" : matn);
+  };
+  navigator.clipboard ? navigator.clipboard.writeText(matn).then(() => xabar("Buyurtma matni nusxalandi"), zaxira) : zaxira();
+};
+
+/* ===== PC AI (o‘ng tomonda skroll bilan tushadigan yordamchi) ===== */
+const CS2_FPS = {
+  "3060":"~220–320 FPS (1080p low/comp)",
+  "3070":"~280–400 FPS (1080p low/comp)",
+  "3080":"~340–470 FPS (1080p/1440p comp)",
+  "3090":"~360–500 FPS (1080p/1440p comp)",
+  "4060":"~240–340 FPS (1080p low/comp)",
+  "4070":"~320–450 FPS (1080p/1440p comp)",
+  "4080":"~400–550+ FPS (1440p comp)",
+  "4090":"~480–650+ FPS (1440p/4K comp)",
+  "5060":"~270–380 FPS (1080p low/comp)",
+  "5070":"~360–490 FPS (1080p/1440p comp)",
+  "5080":"~450–620+ FPS (1440p comp)",
+  "5090":"~550–750+ FPS (4K/comp)",
+  "6000":"~430–600+ FPS (workstation/comp)"
+};
+function aiQosh(kim, matn){
+  const d = document.createElement("div");
+  d.className = "ai-msg " + kim;
+  d.textContent = matn;
+  $("ai-log").appendChild(d);
+  $("ai-log").scrollTop = $("ai-log").scrollHeight;
+}
+function mahalliyJavob(m, savol){
+  const s = savol.toLowerCase();
+  const fps = CS2_FPS[m.fayl] || "~300+ FPS";
+  if(s.includes("cs2") || s.includes("fps") || s.includes("kadr")){
+    return `${m.nom} (${m.vram}, ${m.arx}) uchun CS2 taxminiy: ${fps}. CPU va RAM tezligi katta rol o‘ynaydi.`;
+  }
+  if(s.includes("narx") || s.includes("pul") || s.includes("qancha")){
+    return `${m.nom} taxminiy narxi: ${pul(m.narx)}, TDP: ${m.tdp}.`;
+  }
+  return `${m.nom}: ${m.arx}, ${m.vram} (${m.shina}), ${m.cuda} CUDA, ${m.tdp}, CS2 taxmin: ${fps}.`;
+}
+async function aiJavob(savol){
+  const m = MODELLAR[tanlangan] || MODELLAR[10];
+  const prompt = `Sen PC MARKETING saytidagi PC AI maslahatchisan. Qisqa, aniq va o‘zbek tilida javob ber. Joriy GPU: ${m.nom} (${m.arx}, ${m.vram}, ${m.shina}, CUDA: ${m.cuda}, Boost: ${m.takt}, TDP: ${m.tdp}, Narx: ${pul(m.narx)}). Savol: ${savol}`;
+  if(!PC_AI_API_KEY || PC_AI_API_KEY.startsWith("AQ.")){
+    return `[API kalit tekshiruvi] Hozirgi kalit ("AQ.Ab8R...") Gemini AI Studio API kaliti (AIza...) emas, shuning uchun brauzer API'ga ulana olmayapti. Mahalliy javob: ${mahalliyJavob(m, savol)}`;
+  }
+  try{
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(PC_AI_API_KEY)}`,
+      {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if(!res.ok){
+      const xato = data?.error?.message || ("HTTP " + res.status);
+      return `[API xato: ${xato}] ${mahalliyJavob(m, savol)}`;
+    }
+    const matn = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    return matn || mahalliyJavob(m, savol);
+  }catch(err){
+    return `[Tarmoq/CORS xato: ${err.message || err}] ${mahalliyJavob(m, savol)}`;
+  }
+}
+$("ai-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const inp = $("ai-input"), btn = $("ai-send");
+  const savol = inp.value.trim();
+  if(!savol) return;
+  aiQosh("user", savol);
+  inp.value = "";
+  btn.disabled = true;
+  const kut = document.createElement("div");
+  kut.className = "ai-msg bot";
+  kut.textContent = "Hisoblanmoqda...";
+  $("ai-log").appendChild(kut);
+  $("ai-log").scrollTop = $("ai-log").scrollHeight;
+  const javob = await aiJavob(savol);
+  kut.textContent = javob;
+  btn.disabled = false;
+  inp.focus();
+});
+
+addEventListener("keydown", e => {
+  if(document.activeElement === $("ai-input")) return;
+  if(e.key === "ArrowLeft") qadam(-1);
+  if(e.key === "ArrowRight") qadam(1);
+});
+
+sahna.addEventListener("pointerdown", e => {
+  if(e.button !== 0 || e.target.closest("button,#karta,#pc-ai,#hud,nav")) return;
+  tortish = {x:e.clientX, bosh:tpos, oxirgi:e.clientX, vaqt:performance.now(), tezlik:0, masofa:0};
+  sahna.setPointerCapture(e.pointerId);
+  sahna.classList.add("tortish");
+});
+sahna.addEventListener("pointermove", e => {
+  sich.px = e.clientX; sich.py = e.clientY;
+  sich.x = e.clientX/W; sich.y = e.clientY/H;
+  if(!tortish || dok > .05) return;
+  const hozir = performance.now();
+  tortish.tezlik = (e.clientX - tortish.oxirgi) / Math.max(1, hozir - tortish.vaqt);
+  tortish.oxirgi = e.clientX; tortish.vaqt = hozir;
+  tortish.masofa = Math.max(tortish.masofa, Math.abs(e.clientX - tortish.x));
+  tpos = tortish.bosh - (e.clientX - tortish.x)/(W*.19);
+});
+function qoyvor(e){
+  if(!tortish) return;
+  if(tortish.masofa < 6 && e.type === "pointerup" && dok < .05){
+    let eng = -1, masofa = Infinity;
+    gpular.forEach((g,i) => {
+      if(!g.tayyor || g.korinish < .2) return;
+      const dx = Math.abs(e.clientX - g.x), dy = Math.abs(e.clientY - g.y);
+      if(dx < H*.14*g.s && dy < H*.26*g.s && dx < masofa){ eng = i; masofa = dx; }
+    });
+    tpos = Math.round(tortish.bosh);
+    if(eng === mod(tpos,N)) bosqich(.47);
+    else if(eng >= 0) bor(eng);
+  } else {
+    const turtki = performance.now() - tortish.vaqt < 90 ? cheg(-tortish.tezlik*.8, -2, 2) : 0;
+    tpos = Math.round(tpos + turtki);
+  }
+  tortish = null;
+  sahna.classList.remove("tortish");
+}
+sahna.addEventListener("pointerup", qoyvor);
+sahna.addEventListener("pointercancel", qoyvor);
+addEventListener("resize", () => { W = innerWidth; H = innerHeight; });
+
+/* =================== 5. rAF + LERP ANIMATSIYA =================== */
+let avvalgi = performance.now();
+function kadr(t){
+  const dt = Math.min(64, t - avvalgi); avvalgi = t;
+  const k = a => kam.matches ? 1 : 1 - Math.pow(1-a, dt/16.667);
+
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const p = max > 0 ? scrollY/max : 0;
+  const maqsad = cheg(p / .42);
+  const maqsad2 = cheg((p - .52) / .42);
+  och = lerp(och, maqsad2, k(.085));
+  if(Math.abs(och-maqsad2) < .0005) och = maqsad2;
+  const yot = silliq(cheg(och/.55));
+  const ajr = silliq(cheg((och-.35)/.65));
+  dok = lerp(dok, maqsad, k(.085));
+  if(Math.abs(dok-maqsad) < .0005) dok = maqsad;
+  const e = silliq(dok);
+  if(och < .2) aiYopiq = false;
+
+  pos = lerp(pos, tpos, k(tortish ? .3 : .09));
+  sich.sx = lerp(sich.sx, sich.x, k(.06));
+  sich.sy = lerp(sich.sy, sich.y, k(.06));
+
+  const sel = mod(Math.round(tpos), N);
+  if(sel !== tanlangan) yangila(sel);
+
+  const tor = W < H, past = !tor && H <= 520;
+  const rasmH = tor ? Math.min(H*.55, W*1.1) : H*.61, rasmW = rasmH*.75;
+
+  const tepa = H*(tor ? .1 : .09);
+  const joyH = H - tepa - (past ? H*.02 : $("hud").offsetHeight + H*.03);
+  const joyW = past ? W*.57 : W;
+  const aw = tor ? Math.min(W*1.5, joyH*1.78) : Math.min(joyW*(past ? 1.35 : .98), joyH*1.84);
+  const ah = aw*.5625, ax = joyW/2, ay = tepa + joyH/2;
+  const px = kam.matches ? 0 : (.5-sich.sx)*14, py = kam.matches ? 0 : (.5-sich.sy)*9;
+  const masshtab = Math.max(W/1344, H/756);
+  const pol = cheg((H - 756*masshtab)*.75 + 598*masshtab, H*.74, H*.80);
+  const oraliq = tor ? W*.42 : Math.min(W*.194, H*.36);
+  const dokX = tor ? W*.5 : W*.74, dokY = tor ? H*.28 : H*.56, dokS = tor ? .85 : 1.38;
+
+  const hx = (sich.px - dokX)/(H*.26), hy = (sich.py - dokY)/(H*.42);
+  const ustida = dok > .9 && Math.abs(hx) < 1 && Math.abs(hy) < 1;
+  egish.x = lerp(egish.x, ustida ? -hy*9 : 0, k(.08));
+  egish.y = lerp(egish.y, ustida ?  hx*13 : 0, k(.08));
+
+  const siljish = tortish ? 0 : (sich.sx - .5)*.16*(1-e);
+
+  gpular.forEach((g,i) => {
+    g.vazn = lerp(g.vazn, i === sel ? 1 : 0, k(.12));
+    if(!g.tayyor) return;
+
+    const off = aylana(i - pos - siljish), a = Math.abs(off), y = Math.sign(off);
+    let s  = lerp(1, .945, cheg(a)) * (1 - .12*cheg(a-1));
+    let x  = W*.5 + off*oraliq;
+    let cy = pol - rasmH*.40*s;
+    let op = 1 - cheg((a-1.1)/.7);
+    let ry = -cheg(off,-2,2)*12, rx = 0, rz = 0;
+
+    const faol = i === sel || g.vazn > .02;
+    const o = cheg(e*2.2);
+    if(faol){
+      const yoy = kam.matches ? 0 : Math.sin(Math.PI*e);
+      x  = lerp(x, dokX, e);
+      cy = lerp(cy, dokY, e) - yoy*H*.13 + (kam.matches ? 0 : Math.sin(t/900)*H*.006*e*(1-yot));
+      s  = lerp(s, dokS, e);
+      ry = lerp(ry, 0, e) - yoy*34 + egish.y*e;
+      rx = egish.x*e;
+      rz = yoy*9;
+      x = lerp(x, ax, yot); cy = lerp(cy, ay, yot);
+      s = lerp(s, aw*.6/rasmH, yot);
+      if(!kam.matches){ rz = lerp(rz, -90, yot); rx = lerp(rx, 48, yot); ry = lerp(ry, 0, yot); }
+    } else {
+      x += y*W*.12*e;
+    }
+    op = lerp(op*(1-o), faol ? g.vazn : 0, faol ? o*g.vazn : 0);
+    if(g.ajralTayyor) op *= 1 - ajr;
+
+    if(g.ajral && g.ajralTayyor){
+      const a2 = ajr*g.vazn, st2 = g.ajral.style;
+      st2.visibility = a2 < .01 ? "hidden" : "visible";
+      st2.opacity = a2.toFixed(3);
+      st2.width = aw+"px"; st2.height = ah+"px";
+      st2.transform = `translate3d(${ax-aw/2+px}px,${ay-ah/2+py}px,0) scale(${kam.matches ? 1 : lerp(.75,1,ajr)},${kam.matches ? 1 : lerp(.45,1,ajr)})`;
+    }
+
+    g.x = x; g.y = cy; g.s = s; g.korinish = op;
+    const st = g.el.style, sst = g.soya.style, ast = g.aks.style;
+    if(op < .01){ st.visibility = sst.visibility = ast.visibility = "hidden"; return; }
+    const z = faol && e > .05 ? 150 : 100 - Math.round(a*10);
+    const tr = `translate3d(${x-rasmW/2}px,${cy-rasmH/2}px,0) perspective(1400px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;
+    for(const q of [st,sst]){
+      q.visibility = "visible";
+      q.width = rasmW + "px"; q.height = rasmH + "px";
+      q.opacity = op.toFixed(3);
+      q.transform = tr;
+    }
+    sst.zIndex = z*2;
+    st.zIndex = z*2 + 1;
+    st.filter = `brightness(${(a < .5 || faol && e > .5) ? 1.14 : 1.04})`;
+    sst.filter = "drop-shadow(0 0 9px rgba(95,240,196,.34))";
+
+    const aksOp = op*(1-o)*.3;
+    ast.visibility = aksOp < .01 ? "hidden" : "visible";
+    ast.width = rasmW + "px"; ast.height = rasmH + "px";
+    ast.opacity = aksOp.toFixed(3);
+    ast.zIndex = 1;
+    ast.transform = `translate3d(${x-rasmW/2}px,${cy + rasmH*.80*s - rasmH/2}px,0) scale(${s},${-s})`;
+  });
+
+  const yuqori = 1 - cheg(e*2.4);
+  for(const id of ["sarlavha","boshqaruv"]){
+    const st = $(id).style;
+    st.opacity = yuqori;
+    st.transform = `translateY(${(yuqori-1)*26}px)`;
+    st.visibility = yuqori < .02 ? "hidden" : "visible";
+  }
+
+  const ko = cheg((e-.45)/.5) * (1 - cheg(och*4));
+  karta.style.opacity = ko;
+  karta.style.visibility = ko < .01 ? "hidden" : "visible";
+  karta.style.pointerEvents = ko > .8 ? "auto" : "none";
+  karta.style.transform = `translateY(${(1-ko)*40}px)`;
+
+  const pcai = $("pc-ai");
+  const aiStep2 = cheg((och - .45) / .45);
+  const aiKo = aiYopiq ? 0 : aiStep2;
+  pcai.style.opacity = aiKo;
+  pcai.style.visibility = aiKo < .01 ? "hidden" : "visible";
+  pcai.style.pointerEvents = aiKo > .7 ? "auto" : "none";
+  pcai.style.transform = `translateY(${(1-aiKo)*30}px)`;
+
+  $("parda").style.opacity = yot*.8;
+  const nur = $("nur").style;
+  nur.opacity = yot*(1 - ajr*.4);
+  nur.setProperty("--nx", ax+"px"); nur.setProperty("--ny", ay+"px");
+  const nq = $("nuqta").style, nk = cheg((ajr-.85)/.15);
+  nq.visibility = nk < .05 || !gpular[sel].ajralTayyor ? "hidden" : "visible";
+  nq.opacity = nk; nq.width = aw+"px"; nq.height = ah+"px";
+  nq.transform = `translate3d(${ax-aw/2+px}px,${ay-ah/2+py}px,0)`;
+  const hk = cheg((och-.55)/.3), hud = $("hud").style;
+  hud.opacity = hk; hud.visibility = hk < .01 ? "hidden" : "visible";
+  hud.transform = `translateY(${(1-hk)*30}px)`;
+
+  fon.style.transform = `translate3d(${(.5-sich.sx)*8}px,${(.5-sich.sy)*5}px,0) scale(${1.012 + e*.015})`;
+
+  requestAnimationFrame(kadr);
+}
+requestAnimationFrame(kadr);
+})();
+</script>
+</body>
+</html>
